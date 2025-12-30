@@ -1,0 +1,21 @@
+{
+  "pluginUid": "testing-plugin",
+  "pluginName": "testing-plugin",
+  "pluginVersion": "1.0.0",
+  "pluginRequireVersionAtLeast": "4.0.0",
+  "pluginNpmPackageDep": null,
+  "pluginNpmPackageDevDep": null,
+  "pluginPage": null,
+  "pluginAddAvailableComp": null,
+  "pluginActivate": {
+    "title": "Test Plugin",
+    "description": "A plugin for testing purposes",
+    "widget": [],
+    "schemaName": null,
+    "initFuncName": null,
+    "submitFuncName": null
+  },
+  "pluginTabs": [],
+  "renamedComponentFiles": [],
+  "renamedLayoutFiles": []
+}
