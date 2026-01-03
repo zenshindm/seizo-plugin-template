@@ -13,22 +13,6 @@ const tablePluginSchema = z.object({
   ),
 });
 
-export const arrayWidgetSchema: z.ZodSchema<ArrayWidget> = z.lazy(() =>
-  z.object({
-    label: z.string(),
-    widget: z.literal("array"),
-    name: z.string(),
-    arrayWidget: z.array(
-      z.union([
-        inputWidgetSchema,
-        optionWidgetSchema,
-        imageWidgetSchema,
-        arrayWidgetSchema,
-      ])
-    ),
-  })
-);
-
 const displayImgPluginSchema = z.object({
   name: z.string(),
   widgetType: z.literal("displayImg"),
@@ -72,7 +56,7 @@ const tablePluginWidgetSchema = z.object({
 
 const titleWidgetSchema = z.object({
   widget: z.literal("title"),
-  name: z.string(),
+  label: z.string(),
 });
 
 const dividerWidgetSchema = z.object({
@@ -81,7 +65,22 @@ const dividerWidgetSchema = z.object({
 
 const paragraphWidgetSchema = z.object({
   widget: z.literal("paragraph"),
+  label: z.string(),
+});
+
+const hiddenInputWidgetSchema = z.object({
+  widget: z.literal("hiddenInput"),
   name: z.string(),
+});
+
+const centerTitleWidgetSchema = z.object({
+  label: z.string(),
+  widget: z.literal("centerTitle"),
+});
+
+const centerParaWidgetSchema = z.object({
+  label: z.string(),
+  widget: z.literal("centerPara"),
 });
 
 const centerButtonWidgetSchema = z.object({
@@ -114,6 +113,29 @@ const optionWidgetSchema = z.object({
   ),
 });
 
+export type ArrayWidget = {
+  label: string;
+  widget: "array";
+  name: string;
+  arrayWidget: (InputWidget | OptionWidget | ImageWidget | ArrayWidget)[];
+};
+
+export const arrayWidgetSchema: z.ZodSchema<ArrayWidget> = z.lazy(() =>
+  z.object({
+    label: z.string(),
+    widget: z.literal("array"),
+    name: z.string(),
+    arrayWidget: z.array(
+      z.union([
+        inputWidgetSchema,
+        optionWidgetSchema,
+        imageWidgetSchema,
+        arrayWidgetSchema,
+      ])
+    ),
+  })
+);
+
 export const propWigetSchema = z.union([
   inputWidgetSchema,
   optionWidgetSchema,
@@ -127,10 +149,13 @@ export const propWigetSchema = z.union([
   centerButtonWidgetSchema,
   displayImgWidgetSchema,
   listThumbnailWidgetSchema,
+  hiddenInputWidgetSchema,
+  centerTitleWidgetSchema,
+  centerParaWidgetSchema,
 ]);
 
 const pluginTabsSchema = z.object({
-  title: z.string(),
+  title: z.string().nullable(),
   description: z.string().nullable(),
   widget: z.array(propWigetSchema),
   schemaName: z.string().nullable(),
@@ -181,6 +206,37 @@ const renamedFileSchema = z.object({
   newName: z.string(),
 });
 
+const naviDataReturnSchema = z.object({
+  tabNo: z.number().nullable(),
+  carryData: z.any().nullable(),
+});
+
+export const functionReturnDataSchema = z.object({
+  success: z.boolean(),
+  widgets: z
+    .array(
+      z.union([
+        tablePluginSchema,
+        displayImgPluginSchema,
+        listThumbnailWidgetSchema,
+      ])
+    )
+    .nullable(),
+  initData: z.any().nullable(),
+  naviTab: naviDataReturnSchema.nullable(),
+});
+
+export const installPluginSchema = z.object({
+  pluginUid: z.string(),
+  pluginName: z.string(),
+  pluginVersion: z
+    .string()
+    .regex(/^\d+\.\d+\.\d+$/, "Must be a valid semantic version (e.g., 1.0.0)"),
+  pluginStatus: z.enum(["installed", "active", "deactive"]),
+  pluginSource: z.enum(["local", "github", "private"]),
+  pluginRemotePath: z.string(),
+});
+
 export const folderPluginInfoSchema = z.object({
   pluginUid: z.string(),
   pluginName: z.string(),
@@ -198,39 +254,6 @@ export const folderPluginInfoSchema = z.object({
   pluginTabs: pluginlistOfTabs,
   renamedComponentFiles: z.array(renamedFileSchema),
   renamedLayoutFiles: z.array(renamedFileSchema),
-});
-
-export type ArrayWidget = {
-  label: string;
-  widget: "array";
-  name: string;
-  arrayWidget: (InputWidget | OptionWidget | ImageWidget | ArrayWidget)[];
-};
-
-export const functionReturnDataSchema = z.object({
-  success: z.boolean(),
-  widgets: z
-    .array(
-      z.union([
-        tablePluginSchema,
-        displayImgPluginSchema,
-        listThumbnailWidgetSchema,
-      ])
-    )
-    .nullable(),
-  initData: z.any().nullable(),
-  naviTab: z.string().nullable(),
-});
-
-export const installPluginSchema = z.object({
-  pluginUid: z.string(),
-  pluginName: z.string(),
-  pluginVersion: z
-    .string()
-    .regex(/^\d+\.\d+\.\d+$/, "Must be a valid semantic version (e.g., 1.0.0)"),
-  pluginStatus: z.enum(["installed", "active", "deactive"]),
-  pluginSource: z.enum(["local", "github", "private"]),
-  pluginRemotePath: z.string(),
 });
 export type installPlugin = z.infer<typeof installPluginSchema>;
 

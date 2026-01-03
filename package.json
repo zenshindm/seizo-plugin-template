@@ -20,8 +20,7 @@
   },
   "scripts": {
     "validate": "tsx ./src/validate.ts",
-    "build": "npm run validate && tsc && vite build",
-    "test": "tsx src/test.ts"
+    "build": "npm run validate && tsc && vite build"
   },
   "devDependencies": {
     "@types/node": "^25.0.3",
